@@ -861,3 +861,92 @@ dialog footer {
     font-size: 16px;
   }
 }
+.export {
+  font-size: 13px;
+  white-space: nowrap;
+  padding: 8px;
+  gap: 6px;
+}
+@media (max-width: 850px) {
+  .export span {
+    display: none;
+  }
+  .export {
+    padding: 5px;
+  }
+}
+@media (max-width: 380px) {
+  .bar .primary,
+  .bar .role {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .bar .primary svg,
+  .bar .role svg {
+    display: none;
+  }
+  .bar .save span {
+    font-size: 10px;
+  }
+}
+@media screen {
+  .printTitle {
+    display: none;
+  }
+}
+@page {
+  size: A4;
+  margin: 19mm 20mm;
+}
+@media print {
+  .editing {
+    display: block;
+    height: auto;
+    color: #182034;
+  }
+  .editing > .bar,
+  .editing > .toolbar,
+  .editing > .notice,
+  .editing > .status,
+  .editing dialog,
+  .tiptap p.is-editor-empty:first-child::before {
+    display: none !important;
+  }
+  .desk,
+  .sheet,
+  .tiptap {
+    display: block;
+    overflow: visible;
+    height: auto;
+    min-height: 0;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    background: white;
+  }
+  .printTitle {
+    font-size: 22pt;
+    margin-bottom: 18pt;
+    overflow-wrap: anywhere;
+  }
+  .tiptap {
+    font:
+      11.5pt/1.55 "Segoe UI",
+      Arial,
+      sans-serif;
+  }
+  .tiptap h1,
+  .tiptap h2,
+  .tiptap h3,
+  .printTitle {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+  .tiptap p,
+  .tiptap li {
+    orphans: 2;
+    widows: 2;
+  }
+}

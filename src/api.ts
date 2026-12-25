@@ -63,7 +63,7 @@ export async function importText(file: File) {
   if (!value.trim() || value.includes("\0"))
     throw Error("Choose a non-empty plain text file.");
   const lines = value.split(/\r\n?|\n/);
-  if (lines.length > 5000) throw Error("Please import fewer than 5,000 lines.");
+  if (lines.length > 5000) throw Error("Please import at most 5,000 lines.");
   return {
     title: file.name.slice(0, -4).trim().slice(0, 120) || "Imported document",
     content: {

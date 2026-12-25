@@ -15,6 +15,11 @@ export function validated(input: unknown) {
       !Object.hasOwn(schema.nodes, n.type)
     )
       throw Error();
+    if (
+      n.type === "text" &&
+      (typeof n.text !== "string" || n.text.includes("\0"))
+    )
+      throw Error();
     if (n.type === "heading" && ![1, 2, 3].includes(n.attrs?.level))
       throw Error();
     if (
@@ -51,12 +56,10 @@ export function sample(title: string, body: string) {
         attrs: { level: 1 },
         content: [{ type: "text", text: title }],
       },
-      ...body
-        .split("\n")
-        .map((text) => ({
-          type: "paragraph",
-          content: text ? [{ type: "text", text }] : [],
-        })),
+      ...body.split("\n").map((text) => ({
+        type: "paragraph",
+        content: text ? [{ type: "text", text }] : [],
+      })),
     ],
   };
 }

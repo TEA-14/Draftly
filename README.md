@@ -13,6 +13,12 @@ A document workspace for a small team. Create or import a draft, format it, and 
 
 Use the same browser profile and origin for all three identities. Separate browsers get separate demo spaces. The workspace key lives in local storage and the active identity in session storage. Clearing site data disconnects the browser from that space. No credentials are required. This is a simulated identity system. Use sample content only.
 
+## Export PDF
+
+Open a document and choose **Export PDF** in the header (download icon on narrow screens). In the browser print dialog select **Save as PDF** and turn off browser headers and footers. The export prints the current on-screen draft, including unsaved text, and leaves out the workspace UI. No external conversion service is involved. System print options differ by device.
+
+If a refresh interrupts an edit, Draftly tries to recover it in the same tab. Choose Retry if the saved version is unchanged. If a newer version exists, copy your changes before reloading. This is best-effort recovery, not offline synchronization.
+
 ## Run locally
 
 Install Node.js 24 and npm. From the unzipped source folder run
@@ -33,6 +39,7 @@ For hot reload, keep the API running on 4321 and run `npm run dev` in another te
 
 - `npm test` runs Vitest and Supertest against an isolated, in-memory PGlite instance. It does not touch the hosted database.
 - With the app running and Google Chrome installed, run `node tests/browser.mjs`. It opens a fresh browser workspace, writes example records and saves screenshots under docs/screenshots. Set TEST_URL to target another running instance.
+- Run `node tests/quality.mjs` with the server running for file boundaries, PDF print events and rendering, shortcut keys, slow saves, refresh recovery and revocation. Chromium writes test PDFs to .local/qa.
 - `npm run build` type-checks TypeScript and builds the client. GET /health checks the database.
 
 ## Scope

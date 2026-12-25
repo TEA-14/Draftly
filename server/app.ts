@@ -6,7 +6,12 @@ import { ids, empty } from "../shared";
 import { sample, validated } from "./content";
 import type { Database } from "./db";
 
-const title = z.string().trim().min(1).max(120);
+const title = z
+  .string()
+  .trim()
+  .min(1)
+  .max(120)
+  .refine((value) => !/[\u0000-\u001f\u007f]/.test(value));
 const create = z.object({ title, content: z.unknown().optional() }).strict();
 const patch = create
   .partial()
@@ -183,12 +188,9 @@ export function appFor(db: Database) {
       return res
         .status(403)
         .json({ error: "You no longer have permission to save this change." });
-    res
-      .status(409)
-      .json({
-        error:
-          "Someone saved a newer version. Copy your edits before reloading.",
-      });
+    res.status(409).json({
+      error: "Someone saved a newer version. Copy your edits before reloading.",
+    });
   });
   api.put("/docs/:id/access", async (req, res) => {
     const { member, role } = share.parse(req.body);

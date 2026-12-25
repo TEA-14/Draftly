@@ -10,6 +10,7 @@ const page = await context.newPage();
 const errors = [];
 context.on("page", (p) => p.on("pageerror", (e) => errors.push(e.message)));
 page.on("pageerror", (e) => errors.push(e.message));
+mkdirSync(".local", { recursive: true });
 mkdirSync("docs/screenshots", { recursive: true });
 const shot = async (name) =>
   page.screenshot({ path: "docs/screenshots/" + name + ".png" });
@@ -132,13 +133,11 @@ try {
   await switchTo("Alex");
   console.log("PASS revoked deep link");
   const upload = async (name, data) =>
-    page
-      .locator("input[type=file]")
-      .setInputFiles({
-        name,
-        mimeType: "text/plain",
-        buffer: Buffer.from(data),
-      });
+    page.locator("input[type=file]").setInputFiles({
+      name,
+      mimeType: "text/plain",
+      buffer: Buffer.from(data),
+    });
   await upload("bad.docx", "X");
   await page.getByRole("alert").waitFor();
   await upload("Notes.txt", "Hello\n\n<strong>Plain text</strong> café");

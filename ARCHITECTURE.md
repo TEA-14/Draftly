@@ -13,7 +13,7 @@ The most important interaction is the handoff from writer to reviewer. I priorit
 
 ## Storage and access
 
-Express uses parameterized PostgreSQL queries through pg. The same queries run locally with PGlite. A small schema and conditional updates made direct SQL sufficient here. Browser storage only selects the space and demo user.
+Express uses parameterized PostgreSQL queries through pg. The same queries run locally with PGlite. A small schema and conditional updates made direct SQL sufficient here. Browser storage selects the space and demo user. If navigation interrupts a save, session storage can also hold unsaved edits for that tab, user and document. Recovery requires a successful read and a writable role. A stale recovered version blocks writes until the user reloads.
 
 - draftly_spaces isolates each browser's sandbox. Initialization uses a single database statement to seed examples once.
 - draftly_users names the three demo identities.
@@ -21,6 +21,10 @@ Express uses parameterized PostgreSQL queries through pg. The same queries run l
 - draftly_access stores one editor or viewer grant per document and member. Deleting a document cascades to its grants.
 
 Owners can rename, delete and manage access. Editors can change only the body. Viewers can only read. Revocation affects future requests. An already open page can still display previously loaded content.
+
+## PDF export
+
+The editor uses the browser print pipeline with print-only A4 styling. It preserves selectable text and lists and removes controls, alerts and editor height restrictions. The title is omitted when the first block already repeats it. Reviewers choose Save as PDF in their system dialog.
 
 ## Boundaries and next steps
 

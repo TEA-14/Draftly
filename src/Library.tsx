@@ -38,16 +38,14 @@ export default function Library({ user, open, switchTo }: Props) {
     item: Item;
   }>();
   const file = useRef<HTMLInputElement>(null);
-  const loading = useRef(false);
+  const loading = useRef(0);
   async function load() {
-    if (loading.current) return;
-    loading.current = true;
+    const request = ++loading.current;
     try {
-      setItems(await api<Item[]>(user, "docs"));
+      const next = await api<Item[]>(user, "docs");
+      if (request === loading.current) setItems(next);
     } catch (e: any) {
-      setError(e.message);
-    } finally {
-      loading.current = false;
+      if (request === loading.current) setError(e.message);
     }
   }
   useEffect(() => {
@@ -143,7 +141,7 @@ export default function Library({ user, open, switchTo }: Props) {
             <div className="menu accounts">
               <small>View workspace as</small>
               {ids.map((u) => (
-                <button key={u} onClick={() => switchTo(u)}>
+                <button disabled={busy} key={u} onClick={() => switchTo(u)}>
                   <Avatar user={u} />
                   {people[u]}
                   {user === u && <Check />}
@@ -250,7 +248,11 @@ export default function Library({ user, open, switchTo }: Props) {
             )}
             {list.map((i) => (
               <div className="row doc" key={i.id}>
-                <button className="titleBtn" onClick={() => open(i.id)}>
+                <button
+                  disabled={busy}
+                  className="titleBtn"
+                  onClick={() => open(i.id)}
+                >
                   <span className={"file " + i.owner}>
                     <FileText />
                   </span>

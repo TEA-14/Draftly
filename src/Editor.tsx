@@ -8,6 +8,7 @@ import {
 import Placeholder from "@tiptap/extension-placeholder";
 import {
   ArrowLeft,
+  FileDown,
   CloudCheck,
   Undo2,
   Redo2,
@@ -132,14 +133,15 @@ export default function Editor({ doc, user, back, reload }: Props) {
   const owner = doc.owner === user,
     readOnly = doc.role === "viewer";
   const [grants, setGrants] = useState(doc.grants);
-  const [title, setTitle] = useState(doc.title),
+  const { change, flush, state, error, recovered, forget } = useSave(doc, user);
+  const [title, setTitle] = useState(recovered.title || doc.title),
     [share, setShare] = useState(false),
     [leaving, setLeaving] = useState(false);
-  const { change, flush, state, error } = useSave(doc, user);
+
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [kit, Placeholder.configure({ placeholder: "Start writing…" })],
-    content: doc.content,
+    content: recovered.content || doc.content,
     editable: !readOnly,
     shouldRerenderOnTransaction: false,
     editorProps: {
@@ -159,7 +161,10 @@ export default function Editor({ doc, user, back, reload }: Props) {
     else setLeaving(false);
   }
   function discard() {
-    if (confirm("Discard unsaved changes and return to documents?")) back();
+    if (confirm("Discard unsaved changes and return to documents?")) {
+      forget();
+      back();
+    }
   }
   return (
     <div className="editing">
@@ -209,6 +214,24 @@ export default function Editor({ doc, user, back, reload }: Props) {
             <span aria-live="polite">{state}</span>
           </button>
         )}
+        <button
+          className="export"
+          disabled={!editor}
+          aria-label="Export PDF"
+          title="Export PDF · Choose Save as PDF in the print dialog"
+          onClick={() => {
+            const original = document.title;
+            document.title = title.trim() || "Untitled document";
+            try {
+              window.print();
+            } finally {
+              document.title = original;
+            }
+          }}
+        >
+          <FileDown />
+          <span>Export PDF</span>
+        </button>
         <Avatar user={user} />
         {owner ? (
           <button
@@ -233,8 +256,12 @@ export default function Editor({ doc, user, back, reload }: Props) {
           {error.status === 409 ? (
             <button
               onClick={() => {
-                if (confirm("Discard local edits and load the latest version?"))
+                if (
+                  confirm("Discard local edits and load the latest version?")
+                ) {
+                  forget();
                   reload();
+                }
               }}
             >
               Reload latest
@@ -254,6 +281,17 @@ export default function Editor({ doc, user, back, reload }: Props) {
               editor?.commands.focus("end");
           }}
         >
+          <h1
+            className="printTitle"
+            ref={(node) => {
+              if (node)
+                node.hidden =
+                  editor?.state.doc.firstChild?.textContent.trim() ===
+                  title.trim();
+            }}
+          >
+            {title.trim() || "Untitled document"}
+          </h1>
           <EditorContent editor={editor} />
         </article>
       </main>

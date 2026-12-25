@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "vitest run --configLoader runner",
+    "test": "vitest run --configLoader runner --dir tests",
     "build": "tsc --noEmit && vite build --configLoader runner",
     "start": "tsx server/index.ts",
     "dev": "vite --configLoader runner"

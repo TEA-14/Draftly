@@ -88,3 +88,88 @@ it("rejects invalid document shapes, blank titles and unknown identities", async
     })
     .expect(400);
 });
+
+it("rejects writes without a session, across spaces and with a forged owner field", async () => {
+  const path = await make();
+  await request(app)
+    .patch(path)
+    .send({ version: 1, content: empty })
+    .expect(401);
+  const external = user("alex", randomUUID());
+  await external.patch(path).send({ version: 1, title: "Other" }).expect(403);
+  await external.delete(path).expect(403);
+  await external
+    .put(path + "/access")
+    .send({ member: "james", role: "viewer" })
+    .expect(403);
+  await user()
+    .patch(path)
+    .send({ version: 1, owner: "james", title: "Mine" })
+    .expect(400);
+  expect((await user().get(path)).body.version).toBe(1);
+});
+it("rejects oversized requests, malformed IDs, invalid titles and invalid headings", async () => {
+  const path = await make();
+  await user().get("/api/docs/bad-id").expect(400);
+  await user()
+    .patch(path)
+    .send({ version: 1, title: "x".repeat(121) })
+    .expect(400);
+  await user()
+    .patch(path)
+    .send({ version: 1, title: "bad\u0000title" })
+    .expect(400);
+  await user()
+    .patch(path)
+    .send({
+      version: 1,
+      content: {
+        type: "doc",
+        content: [{ type: "heading", attrs: { level: 7 } }],
+      },
+    })
+    .expect(400);
+  await user()
+    .post("/api/docs")
+    .send({ title: "x".repeat(1024 * 1024) })
+    .expect(413);
+});
+it("validates sharing roles and removes grants on deletion", async () => {
+  const path = await make();
+  const grant = (member: string, role: string) =>
+    user()
+      .put(path + "/access")
+      .send({ member, role });
+  await grant("alex", "viewer").expect(400);
+  await grant("james", "owner").expect(400);
+  await grant("nobody", "editor").expect(400);
+  await grant("james", "editor").expect(204);
+  await grant("james", "viewer").expect(204);
+  const viewer = user("james");
+  expect((await viewer.get(path)).body.grants).toEqual({});
+  await viewer.patch(path).send({ version: 1, content: empty }).expect(403);
+  await user().delete(path).expect(204);
+  await viewer.get(path).expect(404);
+  expect(
+    (
+      await db.query("SELECT doc FROM draftly_access WHERE doc=$1", [
+        path.split("/").pop(),
+      ])
+    ).rows,
+  ).toHaveLength(0);
+});
+it("preserves multilingual text and excludes content from library metadata", async () => {
+  const text = "Résumé · مرحبا · 日本語 · 📝";
+  const content = {
+    type: "doc",
+    content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+  };
+  const {
+    body: { id },
+  } = await user().post("/api/docs").send({ title: text, content }).expect(201);
+  expect((await user().get("/api/docs/" + id)).body.content).toEqual(content);
+  const list = (await user().get("/api/docs")).body;
+  expect(list.find((row: { id: string }) => row.id === id)).not.toHaveProperty(
+    "content",
+  );
+});

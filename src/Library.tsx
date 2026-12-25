@@ -186,6 +186,7 @@ export default function Library({ user, open, switchTo }: Props) {
                 </button>
                 <button
                   className="secondary"
+                  title="Import UTF-8 plain text, up to 100 KB"
                   disabled={busy}
                   onClick={() => file.current?.click()}
                 >

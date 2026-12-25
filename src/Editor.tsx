@@ -27,6 +27,20 @@ import { Avatar } from "./ui";
 import { Share } from "./Share";
 import { useSave } from "./useSave";
 
+function WordCount({ editor }: { editor: TipEditor }) {
+  const count = useEditorState({
+    editor,
+    selector: ({ editor }) =>
+      editor.state.doc
+        .textBetween(0, editor.state.doc.content.size, " ", " ")
+        .match(/\S+/g)?.length || 0,
+  });
+  return (
+    <span>
+      {count} {count === 1 ? "word" : "words"}
+    </span>
+  );
+}
 function Toolbar({ editor: e }: { editor: TipEditor }) {
   const s = useEditorState({
     editor: e,
@@ -123,6 +137,7 @@ export default function Editor({ doc, user, back, reload }: Props) {
     [leaving, setLeaving] = useState(false);
   const { change, flush, state, error } = useSave(doc, user);
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [kit, Placeholder.configure({ placeholder: "Start writing…" })],
     content: doc.content,
     editable: !readOnly,
@@ -137,10 +152,7 @@ export default function Editor({ doc, user, back, reload }: Props) {
     },
     onUpdate: ({ editor }) => change({ content: editor.getJSON() }),
   });
-  const count = useEditorState({
-    editor,
-    selector: ({ editor }) => editor?.getText().match(/\S+/g)?.length || 0,
-  });
+
   async function leave() {
     setLeaving(true);
     if (await flush()) back();
@@ -253,9 +265,7 @@ export default function Editor({ doc, user, back, reload }: Props) {
               ? "Owned by you"
               : "Shared by " + people[doc.owner]}
         </span>
-        <span>
-          {count} {count === 1 ? "word" : "words"}
-        </span>
+        {editor && <WordCount editor={editor} />}
       </footer>
       {share && (
         <Share

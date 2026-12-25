@@ -31,6 +31,13 @@ function App() {
     setRefresh((n) => n + 1);
   }
   useEffect(() => {
+    // A same-page bookmark changes the fragment without remounting React.
+    // Full navigation also triggers the unsaved-changes guard.
+    const onHashChange = () => location.reload();
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+  useEffect(() => {
     let alive = true;
     setError("");
     const load = async () => {

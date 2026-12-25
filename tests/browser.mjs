@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
-const base = process.env.TEST_URL || "http://127.0.0.1:4322/";
+const base = process.env.TEST_URL || "http://127.0.0.1:4321/";
 const browser = await chromium.launch({ channel: "chrome" });
 const context = await browser.newContext({
   viewport: { width: 1360, height: 860 },
